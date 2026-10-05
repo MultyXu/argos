@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Argos: Generalizable Online Scene Change Detection</title>
+  <meta name="description" content="Argos adapts the geometric priors of a geometric foundation model for joint scene change detection and 3D reconstruction, with Argos-SLAM for online change-aware 4D mapping.">
+  <meta property="og:title" content="Argos: Adapt Rich Geometric Priors for Generalizable Online Scene-Change-Detection">
+  <meta property="og:description" content="Sub-second change detection and 3D reconstruction from two unposed RGB collections, plus Argos-SLAM for online change-aware 4D mapping.">
+  <meta property="og:image" content="assets/teaser.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <p class="venue">Preprint · 2026</p>
+  <h1><span class="accent">Argos</span>: Adapt Rich Geometric Priors for Generalizable Online Scene-Change-Detection</h1>
+
+  <p class="authors">
+    <span><a href="https://www.multyxu.com/">Ruihan Xu</a><sup>1</sup></span>
+    <span>Jiae Yoon<sup>2</sup></span>
+    <span>Kaichen Zhou<sup>1</sup></span>
+    <span>Ue-Hwan Kim<sup>2</sup></span>
+    <span>Luca Carlone<sup>1</sup></span>
+  </p>
+  <p class="affiliation"><sup>1</sup>MIT &nbsp;&nbsp; <sup>2</sup>Gwangju Institute of Science and Technology</p>
+
+  <nav class="links">
+    <span class="btn disabled" title="Coming soon">Paper</span>
+    <span class="btn disabled" title="Coming soon">arXiv</span>
+    <span class="btn disabled" title="Coming soon">Code</span>
+    <span class="btn disabled" title="Coming soon">Datasets</span>
+  </nav>
+</header>
+
+<main>
+  <figure class="wide">
+    <img src="assets/teaser.jpg" alt="Argos takes two unposed RGB visits of an office and produces a joint 3D reconstruction, highlighting removed scissors, diving fins replaced by a bag, an added guitar and a removed can.">
+    <figcaption>We propose <strong>Argos</strong>, a feedforward model for sub-second change detection and 3D reconstruction, and integrate it into <strong>Argos-SLAM</strong> for online 4D reconstruction of change-aware point-cloud maps. Argos captures scene changes such as the added guitar (3) and the removed can (4), while keeping a consistent spatio-temporal representation across visits.</figcaption>
+  </figure>
+
+  <section>
+    <h2>Abstract</h2>
+    <p class="prose">Robots operating in dynamic environments require reliable detection of how their surroundings change over time. Existing learning-based methods largely rely on pairwise 2D image features, which struggle under large viewpoint changes and occlusions, are sensitive to noise, and show limited generalization across domains, while explicit 3D approaches typically require costly offline optimization. We show that the implicit 3D knowledge of Geometric Foundation Models (GFMs) provides a strong basis for addressing these limitations. We introduce Argos, which adapts GFM features for joint scene change detection and 3D reconstruction. To address data scarcity and take a step toward a foundation model for scene change detection, we introduce a large-scale benchmark comprising two synthetic datasets and one real-world dataset, and train jointly across diverse datasets to improve cross-domain generalization. We further introduce Argos-SLAM, a real-time system designed for robotics, which performs online change detection and change-aware 4D mapping. Across benchmarks, our framework substantially outperforms existing baselines, with gains of up to 42.01% in change IoU and 27.91% in F1, while supporting scalable deployment in changing real-world environments.</p>
+  </section>
+
+  <section>
+    <h2>Contributions</h2>
+    <div class="cards">
+      <article>
+        <h3>Geometrically grounded change detection</h3>
+        <p>Argos adapts implicit 3D priors through co-visibility-aware inter-session comparison for joint change detection and reconstruction from a pair of RGB sequences.</p>
+      </article>
+      <article>
+        <h3>Large-scale dataset and generalization</h3>
+        <p>The Argos-CD dataset, combined with pretrained GFM features and multi-dataset training, enables strong benchmark performance and synthetic-to-real transfer.</p>
+      </article>
+      <article>
+        <h3>Online change-aware mapping</h3>
+        <p>Argos-SLAM connects learned change predictions to online reconstruction of a change-aware point-cloud map.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Method</h2>
+    <p class="prose">Our key insight is that the geometric knowledge a GFM learns to associate scene content across viewpoints also provides a prior for recognizing inconsistent content across sessions. Crucially, inconsistency must be interpreted through co-visibility: observing that the space previously occupied by an object is now empty is evidence of removal, whereas simply failing to see an occluded object is not.</p>
+    <figure class="wide">
+      <img src="assets/architecture.jpg" alt="Argos architecture: a frozen VGGT-Omega backbone and heads, plus a trainable co-visibility-aware spatio-temporal comparator that predicts per-visit change masks and a change-aware 4D map.">
+      <figcaption>Building on VGGT-Ω, we introduce a <strong>Co-visibility-aware Spatio-Temporal Comparator</strong> with three modules: a Camera Reader that injects final camera tokens into intermediate patch features, Inter-session Cross-Attention that aggregates information across visits, and a lightweight DPT Fusion Head that combines multi-layer features to predict per-visit change masks. These masks then disentangle the joint reconstruction into a change-aware map.</figcaption>
+    </figure>
+    <figure class="wide">
+      <img src="assets/attention.jpg" alt="Attention scores for a query token on an added bottle: high response in v1 frames where the bottle is present, low response in v0 frames.">
+      <figcaption><strong>GFM features already encode cross-visit correspondence.</strong> The token on the added green bottle in v<sub>1</sub> attends strongly to the bottle region in other views of the same visit, and finds no high-attention match in v<sub>0</sub>, where the bottle is absent.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <div class="stats">
+      <div><strong>+42.01</strong><span>change IoU over the best baseline on Argos-CD-SceneSmith (82.43 vs. 40.42)</span></div>
+      <div><strong>62.54</strong><span>change IoU on real-world SceneDiff (Ours-foundation), vs. 30.31 for the best baseline</span></div>
+      <div><strong>0.59&nbsp;s</strong><span>per change-detection forward pass with up to 64 input images</span></div>
+    </div>
+
+    <h3 class="table-title">Real-world generalization</h3>
+    <div class="table-wrap">
+      <table>
+        <caption>IoU and F1 (%). <b>Bold</b>: best, <u>underline</u>: second best. † zero-shot. * C-3PO with the “remove” branch disabled. Even trained only on synthetic data, Argos beats learned baselines fine-tuned on real data.</caption>
+        <thead>
+          <tr><th rowspan="2" scope="col" class="method">Method</th><th colspan="4" scope="colgroup">SceneDiff</th><th colspan="4" scope="colgroup">Argos-CD-real</th></tr>
+          <tr><th>Static</th><th>Change</th><th>mIoU</th><th>F1</th><th>Static</th><th>Change</th><th>mIoU</th><th>F1</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">CSCDNet-finetune</th><td>93.33</td><td>15.25</td><td>54.29</td><td>20.23</td><td>94.75</td><td>8.88</td><td>51.81</td><td>14.20</td></tr>
+          <tr><th scope="row">C-3PO*-finetune</th><td>94.42</td><td>17.88</td><td>56.15</td><td>22.47</td><td>95.49</td><td>8.71</td><td>52.10</td><td>12.41</td></tr>
+          <tr><th scope="row">GeSCF†</th><td>69.69</td><td>5.04</td><td>37.37</td><td>15.12</td><td>63.64</td><td>2.95</td><td>33.30</td><td>11.13</td></tr>
+          <tr><th scope="row">RobustSCD-finetune</th><td>94.41</td><td>18.97</td><td>56.69</td><td>21.25</td><td>94.46</td><td>9.06</td><td>51.76</td><td>15.92</td></tr>
+          <tr><th scope="row">ZSSCD†</th><td>88.63</td><td>6.74</td><td>47.69</td><td>13.22</td><td>79.97</td><td>3.79</td><td>41.88</td><td>11.47</td></tr>
+          <tr><th scope="row">TERDNet-finetune</th><td>94.30</td><td>20.32</td><td>57.30</td><td>25.14</td><td>93.90</td><td>8.56</td><td>51.23</td><td>16.75</td></tr>
+          <tr><th scope="row">VSCDNet</th><td>91.40</td><td>10.48</td><td>50.94</td><td>15.46</td><td>91.06</td><td>7.26</td><td>49.16</td><td>12.91</td></tr>
+          <tr><th scope="row">VSCDNet-finetune</th><td>95.72</td><td>20.70</td><td>58.21</td><td>23.84</td><td>96.76</td><td>11.72</td><td>54.24</td><td>17.88</td></tr>
+          <tr><th scope="row">VSCDNet-foundation</th><td>95.85</td><td>19.27</td><td>57.56</td><td>24.26</td><td>93.75</td><td>9.54</td><td>51.65</td><td>19.77</td></tr>
+          <tr><th scope="row">SceneDiff†</th><td>96.48</td><td>30.31</td><td>63.40</td><td>37.58</td><td>95.50</td><td>19.49</td><td>57.50</td><td>36.90</td></tr>
+          <tr class="ours"><th scope="row">Ours-synthetic-only</th><td>97.13</td><td>39.84</td><td>68.48</td><td>37.42</td><td>95.88</td><td>20.87</td><td>58.37</td><td>34.17</td></tr>
+          <tr class="ours"><th scope="row">Ours-finetune</th><td><u>98.62</u></td><td><u>59.91</u></td><td><u>79.27</u></td><td><u>44.73</u></td><td><b>97.69</b></td><td><b>36.29</b></td><td><b>66.99</b></td><td><u>39.38</u></td></tr>
+          <tr class="ours"><th scope="row">Ours-foundation</th><td><b>98.78</b></td><td><b>62.54</b></td><td><b>80.66</b></td><td><b>45.98</b></td><td><u>97.36</u></td><td><u>29.50</u></td><td><u>63.43</u></td><td><b>39.90</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="table-title">Video scene change detection</h3>
+    <div class="table-wrap">
+      <table>
+        <caption>IoU and F1 (%). <b>Bold</b>: best, <u>underline</u>: second best. † zero-shot. * C-3PO with the “remove” branch disabled. ** VSCD relabeled with “appeared” labels in both reference and query frames.</caption>
+        <thead>
+          <tr><th rowspan="2" scope="col" class="method">Method</th><th colspan="4" scope="colgroup">Argos-CD-HSSD</th><th colspan="4" scope="colgroup">Argos-CD-SceneSmith</th><th colspan="4" scope="colgroup">VSCD**</th></tr>
+          <tr><th>Static</th><th>Change</th><th>mIoU</th><th>F1</th><th>Static</th><th>Change</th><th>mIoU</th><th>F1</th><th>Static</th><th>Change</th><th>mIoU</th><th>F1</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">CSCDNet</th><td>92.91</td><td>38.10</td><td>65.51</td><td>36.53</td><td>94.32</td><td>31.11</td><td>62.72</td><td>34.83</td><td>94.03</td><td>31.95</td><td>62.99</td><td>32.44</td></tr>
+          <tr><th scope="row">C-3PO*</th><td>91.85</td><td>37.65</td><td>64.75</td><td>37.68</td><td>94.46</td><td>38.68</td><td>66.57</td><td>40.77</td><td>93.88</td><td>32.98</td><td>63.43</td><td>32.90</td></tr>
+          <tr><th scope="row">GeSCF†</th><td>76.73</td><td>13.81</td><td>45.27</td><td>28.41</td><td>81.56</td><td>13.72</td><td>47.64</td><td>29.80</td><td>77.74</td><td>12.26</td><td>45.00</td><td>23.98</td></tr>
+          <tr><th scope="row">RobustSCD</th><td>88.86</td><td>33.18</td><td>61.02</td><td>34.76</td><td>92.70</td><td>33.92</td><td>63.30</td><td>36.85</td><td>89.54</td><td>27.18</td><td>58.36</td><td>30.59</td></tr>
+          <tr><th scope="row">ZSSCD†</th><td>90.03</td><td>16.58</td><td>53.31</td><td>16.22</td><td>91.63</td><td>15.15</td><td>53.39</td><td>15.49</td><td>93.00</td><td>15.72</td><td>54.36</td><td>16.02</td></tr>
+          <tr><th scope="row">TERDNet</th><td>93.05</td><td>42.14</td><td>67.59</td><td>40.62</td><td>95.19</td><td>38.58</td><td>66.88</td><td>40.31</td><td>90.90</td><td>27.92</td><td>59.41</td><td>30.92</td></tr>
+          <tr><th scope="row">VSCDNet</th><td>93.50</td><td>42.71</td><td>68.11</td><td>41.77</td><td>94.62</td><td>38.94</td><td>66.78</td><td>41.17</td><td>94.49</td><td>34.55</td><td>64.52</td><td>36.31</td></tr>
+          <tr><th scope="row">SceneDiff†</th><td>93.80</td><td>33.44</td><td>63.62</td><td>32.44</td><td>96.38</td><td>40.42</td><td>68.40</td><td>36.58</td><td>96.71</td><td>48.21</td><td>72.46</td><td>38.70</td></tr>
+          <tr class="ours"><th scope="row">Ours</th><td><b>98.38</b></td><td><b>78.64</b></td><td><b>88.51</b></td><td><b>62.16</b></td><td><b>99.08</b></td><td><b>82.43</b></td><td><b>90.75</b></td><td><b>69.08</b></td><td><b>98.24</b></td><td><b>68.69</b></td><td><b>83.46</b></td><td><u>53.14</u></td></tr>
+          <tr class="ours"><th scope="row">Ours-foundation</th><td><u>98.07</u></td><td><u>75.51</u></td><td><u>86.79</u></td><td><u>60.69</u></td><td><u>98.91</u></td><td><u>80.41</u></td><td><u>89.66</u></td><td><u>68.93</u></td><td><u>98.05</u></td><td><u>68.52</u></td><td><u>83.28</u></td><td><b>53.33</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="wide">
+      <img class="legend" src="assets/legend.png" alt="Color legend for the qualitative results.">
+      <div class="qual">
+        <img src="assets/qual_scenediff_a.jpg" alt="Qualitative change masks on a SceneDiff table scene.">
+        <img src="assets/qual_scenediff_b.jpg" alt="Qualitative change masks on a SceneDiff kitchen scene, comparing VSCDNet, SceneDiff and Argos with ground truth.">
+      </div>
+      <figcaption><strong>Qualitative results on real-world SceneDiff</strong> for the best-performing models. Argos produces cleaner masks with fewer false positives and false negatives.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>Argos-SLAM on real robots</h2>
+    <p class="prose">Argos-SLAM integrates Argos with VGGT-SLAM for online reconstruction and change updates. We evaluate it on offline human-captured iPhone videos and online deployments on an Agilex mobile manipulator with an Intel RealSense D455, across small, medium and multi-room indoor scenes with 4–10 object changes. During online deployment the SLAM loop produces a new submap every 8.2&nbsp;s on average, while the asynchronous change-detection job finishes in 6.9&nbsp;s, so change updates keep pace with reconstruction.</p>
+    <figure class="wide">
+      <img src="assets/realworld.jpg" alt="Change-aware 4D map of a multi-room office at visits v0 and v1, with nine numbered changes including a removed chair, an added honey bottle and a relocated Husky robot.">
+      <figcaption>Argos-SLAM in a multi-room scene localizes additions and removals across object scales, such as a removed chair, an added honey bottle and a relocated Husky robot, consistently in both 2D observations and the global 4D map.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>BibTeX</h2>
+    <div class="bibtex">
+      <button type="button" id="copy">Copy</button>
+<pre id="bib">@article{xu2026argos,
+  title   = {Argos: Adapt Rich Geometric Priors for Generalizable
+             Online Scene-Change-Detection},
+  author  = {Xu, Ruihan and Yoon, Jiae and Zhou, Kaichen and
+             Kim, Ue-Hwan and Carlone, Luca},
+  journal = {arXiv preprint},
+  year    = {2026}
+}</pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026 Ruihan Xu. Last updated October 2026.</p>
+</footer>
+
+<script>
+  document.getElementById('copy').addEventListener('click', async (e) => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('bib').textContent);
+      e.target.textContent = 'Copied';
+      setTimeout(() => (e.target.textContent = 'Copy'), 1500);
+    } catch (_) {}
+  });
+</script>
+</body>
+</html>
