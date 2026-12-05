@@ -6,20 +6,31 @@ Live at **https://www.multyxu.com/argos/**
 
 ## Preview locally
 
-The page is plain static HTML/CSS with no build step. Serve it from a parent folder so it loads under `/argos/`, the same path it has on the live site:
+Static HTML/CSS/JS, no build step. Serve it from a parent folder so it loads under `/argos/` (the live path), with a
+server that supports HTTP range requests (Safari needs them for MP4):
 
 ```bash
-mkdir -p /tmp/argos-test && ln -sfn "$PWD" /tmp/argos-test/argos
-cd /tmp/argos-test && python3 -m http.server 8000
+mkdir -p ~/.local/share/argos-serve && ln -sfn "$PWD" ~/.local/share/argos-serve/argos
+cd ~/.local/share/argos-serve && npx http-server@14.1.1 . -p 8765 -a 127.0.0.1 -c-1
 ```
 
-Then open http://localhost:8000/argos/.
+Open http://localhost:8765/argos/ (remote machine: `ssh -L 8765:localhost:8765 <host>` first).
 
 ## Structure
 
-- `index.html` — page content
-- `style.css` — styles
-- `assets/` — figures, resized from the paper's `media/` folder
+See `website_outline.md` (the source of truth for content and asset provenance).
+
+- `index.html`, `style.css`: page and theme
+- `js/main.js`: section markers, demo picker, results tables (rendered from `assets/data/tables.json`), SLAM scenes
+- `js/viewer.js`: change-aware point-cloud viewer (three.js; joint / visit 0 / visit 1, same semantics as `cd_demo_gradio`)
+- `lib/`: vendored three.js r170 and OrbitControls
+- `assets/logo/`: Visor-guardian logo, favicon
+- `assets/video/`: hero loop, Argos-SLAM robot demo
+- `assets/demos/<scene>/`: qualitative video, thumbnail, `points.bin` + `meta.json`
+- `assets/slam/<scene>/`: Argos-SLAM map (`points.bin` + `meta.json`) and thumbnail
+- `assets/data/tables.json`: results tables extracted from the paper source
+- Asset builders live in `vggt-omega/scripts/website/` (`run_pairs.py`, `export_points.py`, `export_slam_scene.py`,
+  `paper_tables.py`).
 
 ## Updating
 
