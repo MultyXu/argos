@@ -66,8 +66,8 @@ tools/                     scripts that rebuild every asset from the source fold
   | Paper | ICLR OpenReview / camera-ready PDF | BLOCKED (decision) |
   | arXiv | https://arxiv.org/abs/2610.10181 | READY |
   | Demo | Hugging Face Space | TODO |
-  | Weights | Hugging Face model repo | TODO |
-  | Datasets | Hugging Face dataset repo(s): Argos-CD-HSSD, -SceneSmith, -real | TODO |
+  | Weights | Hugging Face model repo | [MultyXu/Argos](https://huggingface.co/MultyXu/Argos) |
+  | Datasets | Hugging Face dataset repo(s): Argos-CD-HSSD, -SceneSmith, -real | [MultyXu/Argos-CD](https://huggingface.co/datasets/MultyXu/Argos-CD) |
   | Code | GitHub repository | TODO |
   | Video | 3-min project video (YouTube or HF) | TODO |
 
