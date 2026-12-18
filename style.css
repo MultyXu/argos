@@ -24,11 +24,12 @@ b, strong { color: var(--ink); }
 header { padding: 56px 0 10px; text-align: center; }
 .name { font: 700 clamp(44px, 7vw, 72px)/1 var(--display); letter-spacing: .02em; margin: 0; display: flex; align-items: center; justify-content: center; gap: clamp(10px, 1.4vw, 18px); }
 .name img { width: clamp(46px, 6.2vw, 66px); height: auto; }
-.full { font: 600 clamp(20px, 2.3vw, 29px)/1.25 var(--display); color: var(--ink2); margin: 12px auto 18px; max-width: 100%; text-wrap: balance; }
+.full { font: 600 clamp(20px, 2.3vw, 29px)/1.25 var(--display); color: var(--ink2); margin: 12px auto 6px; max-width: 100%; text-wrap: balance; }
 .authors { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-weight: 600; font-size: 17px; }
 .authors sup { color: var(--mut); font-weight: 500; margin-left: 1px; }
 .authors a, .anec a { color: var(--link); text-decoration: none; }
 .authors a:hover, .anec a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.venue { font: 600 clamp(16px, 1.6vw, 20px)/1.3 var(--display); color: var(--ink2); letter-spacing: .04em; margin: 0 auto 16px; }
 .aff sup { color: var(--mut); font-weight: 500; }
 .aff { color: var(--mut); font-size: 15px; margin-top: 4px; }
 .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
